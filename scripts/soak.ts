@@ -67,7 +67,8 @@ while (Date.now() < end) {
 }
 
 const hoursRun = samples.length / 60;
-if (hoursRun > 0 && calls / hoursRun > 6) problems.push(`${(calls / hoursRun).toFixed(1)} API calls an hour (expected about 3)`);
+// The join call alone would read as a high rate over a short leg: judge the rate over an hour or more.
+if (hoursRun >= 1 && calls / hoursRun > 6) problems.push(`${(calls / hoursRun).toFixed(1)} API calls an hour (expected about 3)`);
 const heaps = samples.map((s) => s.heapMb).filter((h): h is number => h !== null);
 if (heaps.length > 20) {
   const early = Math.max(...heaps.slice(0, 10));
