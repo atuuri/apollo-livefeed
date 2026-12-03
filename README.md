@@ -43,7 +43,8 @@ every Monday 00:00 UTC. Everyone sees the same moment.
   never cached.
 - **Viewer reactions** with the `@user-reactions/widget` element (MIT):
   thumbs up/down on the event on the stage card (`feature="apollo-event"`,
-  `subject` = the event id, no text box, `impressions="off"`) and open
+  `subject` = the event id, no text box; `impressions="off"` returns
+  with widget 0.4.0) and open
   feedback in the footer (`feature="apollo-service"`, one view counted per
   page load). Both post straight to the feedback service at
   `https://api.user-reactions.dev`, never to the Worker, and are hidden in

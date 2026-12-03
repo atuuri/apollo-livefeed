@@ -65,15 +65,17 @@ test('the thumbs follow the card: another event, another subject; none on the st
   await expect(thumbs(page)).toBeHidden();
 });
 
-test('event thumbs send no impressions; the footer form sends one per page load', async ({ page }) => {
+// TODO(widget 0.4.0): put impressions="off" back on #cardReact and assert
+// that event thumbs send no impressions (Antti, 3 Dec: removed for now).
+test('the footer form sends one impression per page load', async ({ page }) => {
   const sent = record(page);
   await open(page, '2026-12-03T12:00:00Z');
   await page.locator('#openFeedback').scrollIntoViewIfNeeded();
-  await expect.poll(() => sent.filter((s) => s.path.endsWith('/impressions')).length).toBe(1);
+  const footer = () => sent.filter((s) => s.path.endsWith('/impressions') && s.body['feature'] === 'apollo-service');
+  await expect.poll(() => footer().length).toBe(1);
   await page.waitForTimeout(1500);
-  const imps = sent.filter((s) => s.path.endsWith('/impressions'));
-  expect(imps).toHaveLength(1);
-  expect(imps[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer' });
+  expect(footer()).toHaveLength(1);
+  expect(footer()[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer' });
 });
 
 test('open feedback in the footer posts the text as apollo-service', async ({ page }) => {
