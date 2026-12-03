@@ -146,11 +146,12 @@ test('reduced motion turns off the slide-in', async ({ browser }) => {
 test('every API call is same-origin and carries no more than the window', async ({ page }) => {
   const calls: string[] = [];
   page.on('request', (r) => {
-    if (r.url().includes('/api/')) calls.push(new URL(r.url()).pathname);
+    // Viewer reactions (the footer form's view) go to their own endpoint: reactions.spec.ts.
+    if (r.url().includes('/api/') && !r.url().includes('/api/reactions/')) calls.push(new URL(r.url()).pathname);
   });
   let maxHeld = 0;
   page.on('response', async (r) => {
-    if (!r.url().includes('/api/')) return;
+    if (!r.url().includes('/api/') || r.url().includes('/api/reactions/')) return;
     const b = (await r.json()) as { played?: unknown[]; upcoming?: unknown[]; events?: unknown[] };
     maxHeld = Math.max(maxHeld, (b.played?.length ?? 0) + (b.upcoming?.length ?? 0), b.events?.length ?? 0);
   });

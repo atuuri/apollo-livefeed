@@ -133,7 +133,7 @@ a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .screen #check{position:fixed;right:8px;bottom:8px;border:0}
 body.screen{overflow:hidden}
 
-/* Reactions mockup */
+/* Viewer reactions (@user-reactions/widget); hidden in screen mode, so a screen sends nothing */
 .cardFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
 #cardReact[hidden]{display:none}
 user-reactions{--ur-font:var(--mono);--ur-text:var(--dim);--ur-muted:var(--dim);--ur-accent:var(--amber);--ur-bg:var(--panel);--ur-radius:0;--ur-gap:4px;font-size:11px}

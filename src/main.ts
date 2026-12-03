@@ -12,8 +12,9 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './style.css';
+// Viewer reactions (spec section 6, "Viewer reactions"): thumbs on the stage
+// card and open feedback in the footer, posted to the Worker's /api/reactions.
 import '@user-reactions/widget';
-const REACT_ENDPOINT = location.origin + '/api/reactions';
 
 import { constantSchedule } from './engine/schedule';
 import { formatHouston } from './engine/format';
@@ -352,7 +353,5 @@ if (__SERVICE_WORKER__ && 'serviceWorker' in navigator) {
   });
 }
 
-document.getElementById('openFeedback')?.setAttribute('endpoint', REACT_ENDPOINT);
-$('cardReact').setAttribute('endpoint', REACT_ENDPOINT);
 void loadMeta();
 requestAnimationFrame(frame);
