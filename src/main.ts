@@ -81,20 +81,7 @@ function makeItem(e: FeedEvent): HTMLLIElement {
   s.className = 's';
   s.dataset['src'] = e.src;
   s.textContent = sourceLine(e.src, meta?.titles ?? {});
-  const r = document.createElement('user-reactions');
-  r.setAttribute('project-key', 'pk_apollo_live_feed');
-  r.setAttribute('type', 'thumbs');
-  r.setAttribute('feature', 'feed-event');
-  r.setAttribute('subject', e.id);
-  r.setAttribute('question', '');
-  r.setAttribute('comment', 'off');
-  r.setAttribute('thanks', 'Thanks');
-  r.setAttribute('endpoint', REACT_ENDPOINT);
-  r.className = 'react';
-  const row = document.createElement('div');
-  row.className = 'srow';
-  row.append(s, r);
-  li.append(h, p, row);
+  li.append(h, p, s);
   return li;
 }
 
@@ -124,9 +111,15 @@ function renderFeed(): void {
 
 // ---- Card ----------------------------------------------------------------
 let cardKey = '';
-function setCard(key: string, date: string, type: string, text: string, src: string): void {
+function setCard(key: string, date: string, type: string, text: string, src: string, eventId = ''): void {
   if (key === cardKey) return;
   cardKey = key;
+  // Thumbs only on the event shown now. A new subject makes the widget a new
+  // instance (new id, nothing selected). The id is the event's stable id,
+  // which viewers already receive; nothing else about the event is sent.
+  const r = $('cardReact');
+  r.hidden = !eventId;
+  if (eventId) r.setAttribute('subject', eventId);
   setText($('cardDate'), date);
   const ct = $('cardType');
   setText(ct, type);
@@ -144,7 +137,7 @@ function renderCard(): void {
     return;
   }
   const e = player.played.at(-1);
-  if (e) setCard(`e${e.at}`, dateLine(e), e.type, e.feed, 'Source: ' + sourceLine(e.src, meta?.titles ?? {}));
+  if (e) setCard(`e${e.at}`, dateLine(e), e.type, e.feed, 'Source: ' + sourceLine(e.src, meta?.titles ?? {}), e.id);
   else if (player.next === null) setCard('joining', 'JOINING LIVE', '', '', '');
   else setCard('start', 'THE RUN BEGINS', '', '25 May 1961 to 24 July 1969, in one week.', '');
 }
@@ -360,5 +353,6 @@ if (__SERVICE_WORKER__ && 'serviceWorker' in navigator) {
 }
 
 document.getElementById('openFeedback')?.setAttribute('endpoint', REACT_ENDPOINT);
+$('cardReact').setAttribute('endpoint', REACT_ENDPOINT);
 void loadMeta();
 requestAnimationFrame(frame);
