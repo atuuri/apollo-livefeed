@@ -13,13 +13,14 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "npm run build:dev && playwright test --trace off",
+    "test:e2e": "VITE_REACTIONS_KEY=pk_test_placeholder npm run build:dev && playwright test --trace off",
     "soak": "tsx scripts/soak.ts"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/ibm-plex-sans": "5.3.0",
-    "@fontsource/jost": "5.3.0"
+    "@fontsource/jost": "5.3.0",
+    "@user-reactions/widget": "^0.3.0"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

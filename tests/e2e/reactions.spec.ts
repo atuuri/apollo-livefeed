@@ -1,0 +1,103 @@
+// Viewer reactions (spec section 6, "Viewer reactions"): thumbs only on the
+// event on the stage card, open feedback in the footer, nothing in screen
+// mode. They go straight to the feedback service, never to the site's API.
+import { test, expect, type Page } from '@playwright/test';
+import { open, RUN } from './util';
+
+interface Sent { readonly path: string; readonly body: Record<string, unknown>; readonly key: string | null }
+
+const SERVICE = 'https://api.user-reactions.dev';
+
+/** Answers the feedback service like the real one (202, CORS open) and records what the page sends. */
+function record(page: Page): Sent[] {
+  const sent: Sent[] = [];
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-project-key', 'access-control-allow-methods': 'POST' };
+  void page.route(`${SERVICE}/**`, async (route) => {
+    const r = route.request();
+    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    sent.push({ path: new URL(r.url()).pathname, body: r.postDataJSON() as Record<string, unknown>, key: r.headers()['x-project-key'] ?? null });
+    return route.fulfill({ status: 202, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ id: (r.postDataJSON() as { id?: string }).id ?? '' }) });
+  });
+  return sent;
+}
+
+/** Opens the page again at another instant; the intro shows on the first visit only. */
+async function reopen(page: Page, at: string): Promise<void> {
+  await page.goto(`/?at=${at}`);
+  await page.waitForFunction(() => document.getElementById('status')?.textContent === '' && document.getElementById('cardDate')?.textContent !== 'JOINING LIVE');
+}
+
+const thumbs = (page: Page) => page.locator('#cardReact');
+const cardEventId = async (page: Page) => {
+  const text = await page.locator('#cardText').textContent();
+  return RUN.events.find((e) => e.feed === text)?.id;
+};
+
+test('thumbs sit only on the stage card and rate the event shown, by its id', async ({ page }) => {
+  const sent = record(page);
+  await open(page, '2026-12-03T12:00:00Z');
+  await expect(page.locator('#feed user-reactions')).toHaveCount(0);
+  await expect(thumbs(page)).toBeVisible();
+  const id = await cardEventId(page);
+  expect(id).toBeTruthy();
+  await expect(thumbs(page)).toHaveAttribute('subject', id!);
+
+  await thumbs(page).locator('button[data-s="0"]').click();
+  await expect(thumbs(page).locator('[part=thanks]')).toHaveText('Thanks');
+  // Thumbs down opens no text box.
+  await expect(thumbs(page).locator('textarea')).toHaveCount(0);
+  const fb = sent.filter((s) => s.path === '/v1/feedback');
+  expect(fb).toHaveLength(1);
+  expect(fb[0]!.key).toBe('pk_test_placeholder');
+  expect(fb[0]!.body).toMatchObject({ type: 'thumbs', score: 0, feature: 'apollo-event', subject: id });
+  expect(fb[0]!.body).not.toHaveProperty('comment');
+});
+
+test('the thumbs follow the card: another event, another subject; none on the start card', async ({ page }) => {
+  await open(page, '2026-12-01T12:00:00Z');
+  const a = await thumbs(page).getAttribute('subject');
+  await reopen(page, '2026-12-02T12:00:00Z');
+  const b = await thumbs(page).getAttribute('subject');
+  expect(a).not.toBe(b);
+  expect(b).toBe(await cardEventId(page));
+  await reopen(page, '2026-11-30T00:00:30Z');
+  await expect(page.locator('#cardDate')).toHaveText('THE RUN BEGINS');
+  await expect(thumbs(page)).toBeHidden();
+});
+
+// TODO(widget 0.4.0): put impressions="off" back on #cardReact and assert
+// that event thumbs send no impressions (Antti, 3 Dec: removed for now).
+test('the footer form sends one impression per page load', async ({ page }) => {
+  const sent = record(page);
+  await open(page, '2026-12-03T12:00:00Z');
+  await page.locator('#openFeedback').scrollIntoViewIfNeeded();
+  const footer = () => sent.filter((s) => s.path.endsWith('/impressions') && s.body['feature'] === 'apollo-service');
+  await expect.poll(() => footer().length).toBe(1);
+  await page.waitForTimeout(1500);
+  expect(footer()).toHaveLength(1);
+  expect(footer()[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer' });
+});
+
+test('open feedback in the footer posts the text as apollo-service', async ({ page }) => {
+  const sent = record(page);
+  await open(page, '2026-12-03T12:00:00Z');
+  const f = page.locator('#openFeedback');
+  await f.locator('[part=toggle]').click();
+  await f.locator('textarea').fill('Lovely pace.');
+  await expect(f.locator('textarea')).toHaveAttribute('maxlength', '500');
+  await f.locator('button[type=submit]').click();
+  await expect(f.locator('[part=thanks]')).toBeVisible();
+  const fb = sent.filter((s) => s.path === '/v1/feedback');
+  expect(fb).toHaveLength(1);
+  expect(fb[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer', comment: 'Lovely pace.' });
+});
+
+test('screen mode: no reactions shown and none sent', async ({ page }) => {
+  const sent = record(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await open(page, '2026-12-03T12:00:00Z', '&mode=screen');
+  await expect(thumbs(page)).toBeHidden();
+  await expect(page.locator('#openFeedback')).toBeHidden();
+  await page.waitForTimeout(1500);
+  expect(sent).toHaveLength(0);
+});
