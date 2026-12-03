@@ -1,15 +1,22 @@
 // Viewer reactions (spec section 6, "Viewer reactions"): thumbs only on the
-// event on the stage card, open feedback in the footer, nothing in screen mode.
+// event on the stage card, open feedback in the footer, nothing in screen
+// mode. They go straight to the feedback service, never to the site's API.
 import { test, expect, type Page } from '@playwright/test';
 import { open, RUN } from './util';
 
 interface Sent { readonly path: string; readonly body: Record<string, unknown>; readonly key: string | null }
 
+const SERVICE = 'https://api.user-reactions.dev';
+
+/** Answers the feedback service like the real one (202, CORS open) and records what the page sends. */
 function record(page: Page): Sent[] {
   const sent: Sent[] = [];
-  page.on('request', (r) => {
-    const u = new URL(r.url());
-    if (u.pathname.startsWith('/api/reactions/')) sent.push({ path: u.pathname, body: r.postDataJSON() as Record<string, unknown>, key: r.headers()['x-project-key'] ?? null });
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-project-key', 'access-control-allow-methods': 'POST' };
+  void page.route(`${SERVICE}/**`, async (route) => {
+    const r = route.request();
+    if (r.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    sent.push({ path: new URL(r.url()).pathname, body: r.postDataJSON() as Record<string, unknown>, key: r.headers()['x-project-key'] ?? null });
+    return route.fulfill({ status: 202, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ id: (r.postDataJSON() as { id?: string }).id ?? '' }) });
   });
   return sent;
 }
@@ -39,9 +46,9 @@ test('thumbs sit only on the stage card and rate the event shown, by its id', as
   await expect(thumbs(page).locator('[part=thanks]')).toHaveText('Thanks');
   // Thumbs down opens no text box.
   await expect(thumbs(page).locator('textarea')).toHaveCount(0);
-  const fb = sent.filter((s) => s.path === '/api/reactions/v1/feedback');
+  const fb = sent.filter((s) => s.path === '/v1/feedback');
   expect(fb).toHaveLength(1);
-  expect(fb[0]!.key).toBe('pk_apollo_live_feed');
+  expect(fb[0]!.key).toBe('pk_test_placeholder');
   expect(fb[0]!.body).toMatchObject({ type: 'thumbs', score: 0, feature: 'apollo-event', subject: id });
   expect(fb[0]!.body).not.toHaveProperty('comment');
 });
@@ -78,7 +85,7 @@ test('open feedback in the footer posts the text as apollo-service', async ({ pa
   await expect(f.locator('textarea')).toHaveAttribute('maxlength', '500');
   await f.locator('button[type=submit]').click();
   await expect(f.locator('[part=thanks]')).toBeVisible();
-  const fb = sent.filter((s) => s.path === '/api/reactions/v1/feedback');
+  const fb = sent.filter((s) => s.path === '/v1/feedback');
   expect(fb).toHaveLength(1);
   expect(fb[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer', comment: 'Lovely pace.' });
 });

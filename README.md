@@ -45,8 +45,10 @@ every Monday 00:00 UTC. Everyone sees the same moment.
   thumbs up/down on the event on the stage card (`feature="apollo-event"`,
   `subject` = the event id, no text box, `impressions="off"`) and open
   feedback in the footer (`feature="apollo-service"`, one view counted per
-  page load). Both post to `/api/reactions` on the same Worker and are
-  hidden in screen mode. Playback never depends on them.
+  page load). Both post straight to the feedback service at
+  `https://api.user-reactions.dev`, never to the Worker, and are hidden in
+  screen mode. Without `VITE_REACTIONS_KEY` they are left out. Playback
+  never depends on them.
 - **Over capacity:** if the API stops answering because the platform's
   daily requests are used up, the page plays on from its buffer, then
   moves to `/over-capacity.html` (served by the Worker), which checks back
@@ -85,6 +87,8 @@ Build settings (environment variables at build time):
 | --- | --- |
 | `VITE_TURNSTILE_SITEKEY` | Turnstile site key. Empty: no check (local Worker with `TURNSTILE_OFF`). Cloudflare's test key `1x00000000000000000000AA` always passes. |
 | `VITE_CF_BEACON_TOKEN` | Cloudflare Web Analytics token, if the beacon is not injected by the zone. Empty: no beacon. |
+| `VITE_REACTIONS_KEY` | Public project key of the site's project in the feedback service (user-reactions.dev). Empty: no reactions shown. |
+| `VITE_REACTIONS_ENDPOINT` | Feedback service base URL. Default `https://api.user-reactions.dev`. |
 
 ## Run the whole site
 

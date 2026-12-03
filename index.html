@@ -49,7 +49,7 @@
       <div class="card" id="card" aria-live="off">
         <div class="cardHead"><span id="cardDate">JOINING LIVE</span><span id="cardType" class="lbl"></span></div>
         <p id="cardText"></p>
-        <div class="cardFoot"><div class="cardSrc" id="cardSrc"></div><user-reactions id="cardReact" hidden project-key="pk_apollo_live_feed" endpoint="/api/reactions" type="thumbs" feature="apollo-event" question="" comment="off" impressions="off" thanks="Thanks"></user-reactions></div>
+        <div class="cardFoot"><div class="cardSrc" id="cardSrc"></div><user-reactions id="cardReact" hidden type="thumbs" feature="apollo-event" question="" comment="off" impressions="off" thanks="Thanks"></user-reactions></div>
       </div>
       <div class="caption"><span></span><span class="dim">One week at constant speed · text only for now</span></div>
     </section>
@@ -68,7 +68,7 @@
         <div class="now" id="now" aria-hidden="true"></div>
       </div>
       <div class="dim small">Everyone sees the same moment. The run starts again every <span id="every">week</span>; next start <span id="nextRun">—</span>.</div>
-      <div class="feedback"><user-reactions id="openFeedback" project-key="pk_apollo_live_feed" endpoint="/api/reactions" type="open" feature="apollo-service" subject="footer" maxlength="500" question="Tell us what you think"></user-reactions></div>
+      <div class="feedback" id="feedbackRow" hidden><user-reactions id="openFeedback" type="open" feature="apollo-service" subject="footer" maxlength="500" question="Tell us what you think"></user-reactions></div>
       <div class="dim small links"><a href="/terms">Terms of use</a></div>
     </div>
   </footer>

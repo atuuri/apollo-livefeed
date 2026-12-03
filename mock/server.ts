@@ -31,14 +31,6 @@ const TYPES: Record<string, string> = {
 createServer((req, res) => {
   void (async () => {
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
-    if (url.pathname.startsWith('/api/reactions/v1/')) {
-      let body = '';
-      for await (const c of req) body += c;
-      console.log('reaction', url.pathname, body);
-      res.writeHead(202, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ id: 'x' }));
-      return;
-    }
     if (url.pathname.startsWith('/api/')) {
       const testNow = Number(req.headers['x-test-now']);
       const now = Number.isFinite(testNow) && testNow > 0 ? testNow : Date.now();

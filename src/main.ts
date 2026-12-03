@@ -13,8 +13,11 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './style.css';
 // Viewer reactions (spec section 6, "Viewer reactions"): thumbs on the stage
-// card and open feedback in the footer, posted to the Worker's /api/reactions.
-import '@user-reactions/widget';
+// card and open feedback in the footer, posted straight to the feedback
+// service (api.user-reactions.dev), never to the Worker. The widget is
+// loaded only after its attributes are set (see the end of this file).
+const REACTIONS_KEY: string = import.meta.env.VITE_REACTIONS_KEY ?? '';
+const REACTIONS_ENDPOINT: string = import.meta.env.VITE_REACTIONS_ENDPOINT || 'https://api.user-reactions.dev';
 
 import { constantSchedule } from './engine/schedule';
 import { formatHouston } from './engine/format';
@@ -119,7 +122,7 @@ function setCard(key: string, date: string, type: string, text: string, src: str
   // instance (new id, nothing selected). The id is the event's stable id,
   // which viewers already receive; nothing else about the event is sent.
   const r = $('cardReact');
-  r.hidden = !eventId;
+  r.hidden = !eventId || !REACTIONS_KEY;
   if (eventId) r.setAttribute('subject', eventId);
   setText($('cardDate'), date);
   const ct = $('cardType');
@@ -353,5 +356,14 @@ if (__SERVICE_WORKER__ && 'serviceWorker' in navigator) {
   });
 }
 
+if (REACTIONS_KEY) {
+  for (const el of [$('cardReact'), $('openFeedback')]) {
+    el.setAttribute('project-key', REACTIONS_KEY);
+    el.setAttribute('endpoint', REACTIONS_ENDPOINT);
+  }
+  $('feedbackRow').hidden = false;
+  // The elements read project-key when they upgrade, so define them only now.
+  void import('@user-reactions/widget');
+}
 void loadMeta();
 requestAnimationFrame(frame);
