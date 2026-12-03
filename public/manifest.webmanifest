@@ -1,0 +1,10 @@
+{
+  "name": "Apollo Live Feed",
+  "short_name": "Apollo Live",
+  "description": "The Apollo program from 1961 to the Apollo 11 splashdown, in one week, every week.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0E1116",
+  "theme_color": "#0E1116",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
