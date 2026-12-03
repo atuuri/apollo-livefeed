@@ -12,6 +12,8 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './style.css';
+import '@user-reactions/widget';
+const REACT_ENDPOINT = location.origin + '/api/reactions';
 
 import { constantSchedule } from './engine/schedule';
 import { formatHouston } from './engine/format';
@@ -79,7 +81,20 @@ function makeItem(e: FeedEvent): HTMLLIElement {
   s.className = 's';
   s.dataset['src'] = e.src;
   s.textContent = sourceLine(e.src, meta?.titles ?? {});
-  li.append(h, p, s);
+  const r = document.createElement('user-reactions');
+  r.setAttribute('project-key', 'pk_apollo_live_feed');
+  r.setAttribute('type', 'thumbs');
+  r.setAttribute('feature', 'feed-event');
+  r.setAttribute('subject', e.id);
+  r.setAttribute('question', '');
+  r.setAttribute('comment', 'off');
+  r.setAttribute('thanks', 'Thanks');
+  r.setAttribute('endpoint', REACT_ENDPOINT);
+  r.className = 'react';
+  const row = document.createElement('div');
+  row.className = 'srow';
+  row.append(s, r);
+  li.append(h, p, row);
   return li;
 }
 
@@ -344,5 +359,6 @@ if (__SERVICE_WORKER__ && 'serviceWorker' in navigator) {
   });
 }
 
+document.getElementById('openFeedback')?.setAttribute('endpoint', REACT_ENDPOINT);
 void loadMeta();
 requestAnimationFrame(frame);

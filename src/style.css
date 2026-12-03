@@ -132,3 +132,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .screen #check{position:fixed;right:8px;bottom:8px;border:0}
 body.screen{overflow:hidden}
+
+/* Reactions mockup */
+.items .srow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+user-reactions{--ur-font:var(--mono);--ur-text:var(--dim);--ur-muted:var(--dim);--ur-accent:var(--amber);--ur-bg:var(--panel);--ur-radius:0;--ur-gap:4px;font-size:11px}
+.items user-reactions{flex:0 0 auto}
+.feedback user-reactions{--ur-text:var(--text);font-family:var(--mono);font-size:12px}
+.screen user-reactions,.screen .feedback{display:none}
