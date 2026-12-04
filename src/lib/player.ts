@@ -145,7 +145,10 @@ export class Player {
 
   private maybeFetch(now: number): void {
     if (this.busy || now < this.retryAt) return;
-    if (!this.joined || !this.d.api.hasSession) {
+    // A session kept from an earlier page load goes straight to the feed: no
+    // Turnstile check, so the latest events show at once. If the Worker no
+    // longer accepts it (401), the session is dropped and the page joins.
+    if (!this.d.api.hasSession) {
       void this.run(now, () => this.join());
       return;
     }
@@ -197,8 +200,9 @@ export class Player {
         break;
       case 'check':
         // The Turnstile check failed: try again quietly (screen mode never asks anyone).
+        // The first retry comes quickly, since a first attempt can fail for no lasting reason.
         this.joined = false;
-        wait = backoff(n, 10_000, 5 * 60_000);
+        wait = n === 0 ? 1_000 : backoff(n - 1, 10_000, 5 * 60_000);
         break;
       default:
         wait = backoff(n, 60_000, 15 * 60_000);
@@ -224,6 +228,7 @@ export class Player {
     // With nothing held, ask from the run start: the Worker then sends the latest 10 played.
     const since = Number.isFinite(this.lastKnownAt()) ? this.lastKnownAt() : this.runStart - 1;
     const r = await this.d.api.feed(since, room);
+    this.joined = true;
     this.merge(r.events, r.next, r.now, false);
   }
 

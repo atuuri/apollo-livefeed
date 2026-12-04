@@ -76,7 +76,21 @@ export interface ApiOptions {
   /** Development builds only: send the page's clock as x-test-now. */
   readonly testClock?: boolean;
   readonly fetch?: typeof fetch;
+  /**
+   * Where the session token is kept between page loads, so a reload or a
+   * return visit within the token's life needs no new Turnstile check and
+   * shows the feed at once. Only the token is kept, never events.
+   */
+  readonly store?: SessionStore;
 }
+
+export interface SessionStore {
+  get(): string | null;
+  set(value: string | null): void;
+}
+
+/** A kept token is trusted for a little less than the Worker's 6 hours. */
+export const SESSION_KEEP_MS = 5.75 * 3_600_000;
 
 const isEvent = (e: unknown): e is FeedEvent => {
   const o = e as Record<string, unknown>;
@@ -100,13 +114,40 @@ function events(v: unknown): FeedEvent[] {
 }
 
 export class Api {
-  private token = '';
+  private current = '';
   private readonly base: string;
   private readonly doFetch: typeof fetch;
 
   constructor(private readonly o: ApiOptions) {
     this.base = o.base ?? '';
     this.doFetch = o.fetch ?? ((...a) => fetch(...a));
+    this.current = this.restore();
+  }
+
+  private get token(): string {
+    return this.current;
+  }
+
+  /** Every change of the token, a renewal included, is written to the store. */
+  private set token(value: string) {
+    if (value === this.current) return;
+    this.current = value;
+    try {
+      this.o.store?.set(value ? JSON.stringify({ t: value, at: Date.now() }) : null);
+    } catch {
+      /* storage blocked: the session lasts for this page load only */
+    }
+  }
+
+  private restore(): string {
+    try {
+      const kept = JSON.parse(this.o.store?.get() ?? 'null') as { t?: unknown; at?: unknown } | null;
+      if (!kept || typeof kept.t !== 'string' || typeof kept.at !== 'number') return '';
+      const age = Date.now() - kept.at;
+      return age >= 0 && age < SESSION_KEEP_MS ? kept.t : '';
+    } catch {
+      return '';
+    }
   }
 
   get hasSession(): boolean {

@@ -29,6 +29,11 @@ every Monday 00:00 UTC. Everyone sees the same moment.
   within 2 minutes; `GET /api/history` serves "Show more", 10 at a time,
   never more than 40 back. The page never holds more than 40 played and 30
   upcoming events, and never writes events to disk (`src/lib/player.ts`).
+- **Session.** The session token from joining is kept in `localStorage`
+  (`alf.session`, the token only) for a little under its 6 hours, so a
+  reload or a return visit skips the Turnstile check and shows the feed
+  with one `GET /api/feed`. A token the Worker refuses is dropped and the
+  page joins again.
 - **Time.** Every API response carries the server time in UTC epoch
   milliseconds; the page keeps the offset of the response with the
   shortest round trip, with the `Date` header as fallback

@@ -185,3 +185,82 @@ describe('falling behind and failures', () => {
     expect(r.player.played).toHaveLength(10);
   });
 });
+
+describe('a kept session (reload or return visit)', () => {
+  const memory = () => {
+    let v: string | null = null;
+    return { get: () => v, set: (x: string | null) => void (v = x), peek: () => v };
+  };
+
+  it('is saved on joining and lets the next page load skip the join and the check', async () => {
+    const store = memory();
+    const first = rig(MID, store);
+    await first.step(MID);
+    expect(first.calls).toEqual(['/api/join']);
+    expect(store.peek()).toContain('mock.');
+
+    let checks = 0;
+    const second = rig(MID + 60_000, store, async () => String(++checks));
+    await second.step(MID + 60_000);
+    expect(second.calls).toHaveLength(1);
+    expect(second.calls[0]).toMatch(/^\/api\/feed\?since=\d+&room=30$/);
+    expect(checks).toBe(0);
+    expect(second.player.played).toHaveLength(10);
+    expect(second.player.played.every((e) => e.at <= MID + 60_000)).toBe(true);
+    expect(second.player.status).toBe('live');
+    expect(second.player.canShowMore).toBe(true);
+  });
+
+  it('that the Worker no longer accepts is dropped, and the page joins at once', async () => {
+    const store = memory();
+    store.set(JSON.stringify({ t: 'stale-token', at: Date.now() }));
+    const r = rig(MID, store);
+    await r.step(MID);
+    await r.step(MID + 16);
+    expect(r.calls.map((c) => c.split('?')[0])).toEqual(['/api/feed', '/api/join']);
+    expect(r.player.played).toHaveLength(10);
+    expect(store.peek()).toContain('mock.');
+  });
+
+  it('older than the token lives is not used', async () => {
+    const store = memory();
+    store.set(JSON.stringify({ t: 'mock.1', at: Date.now() - 6 * 3_600_000 }));
+    const r = rig(MID, store);
+    await r.step(MID);
+    expect(r.calls).toEqual(['/api/join']);
+  });
+
+  it('survives a store that throws or holds rubbish', async () => {
+    for (const store of [
+      { get: () => { throw new Error('blocked'); }, set: () => { throw new Error('blocked'); } },
+      { get: () => '{not json', set: () => undefined },
+    ]) {
+      const r = rig(MID, store);
+      await r.step(MID);
+      expect(r.calls).toEqual(['/api/join']);
+      expect(r.player.status).toBe('live');
+    }
+  });
+});
+
+describe('the Turnstile check', () => {
+  it('is tried again after 1 second the first time it fails, then with a longer wait', async () => {
+    let attempts = 0;
+    const r = rig(MID, undefined, async () => {
+      if (++attempts <= 2) throw new Error('turnstile error');
+      return '';
+    });
+    await r.step(MID);
+    expect(attempts).toBe(1);
+    await r.step(MID + 900);
+    expect(attempts).toBe(1);
+    await r.step(MID + 1_000);
+    expect(attempts).toBe(2);
+    await r.step(MID + 10_000);
+    expect(attempts).toBe(2);
+    await r.step(MID + 11_000);
+    expect(attempts).toBe(3);
+    expect(r.calls).toEqual(['/api/join']);
+    expect(r.player.status).toBe('live');
+  });
+});

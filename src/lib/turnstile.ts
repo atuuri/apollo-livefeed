@@ -37,6 +37,11 @@ function load(): Promise<TurnstileApi> {
   return loading;
 }
 
+/** Start fetching the Turnstile script now, so the check can begin as soon as it is needed. */
+export function preloadTurnstile(siteKey: string): void {
+  if (siteKey) load().catch(() => undefined);
+}
+
 /** A fresh token for one join. Rejects on error; the caller retries later. */
 export function turnstileToken(siteKey: string, container: HTMLElement): Promise<string> {
   if (!siteKey) return Promise.resolve('');
