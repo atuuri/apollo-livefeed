@@ -184,3 +184,20 @@ test('offline: the app shell still loads from the service worker, without events
   await context.setOffline(false);
   await expect(page.locator('#feed li')).toHaveCount(10, { timeout: 70_000 });
 });
+
+test('the feed says it is loading until the first events arrive', async ({ page }) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route('**/api/join', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`/?at=${realAt(3.5 * 86_400_000)}`);
+  await page.click('#start');
+  await expect(page.locator('#loading')).toBeVisible();
+  await expect(page.locator('#loading')).toHaveText('LOADING THE FEED');
+  await expect(page.locator('#feed li')).toHaveCount(0);
+  release();
+  await expect(page.locator('#feed li')).toHaveCount(10);
+  await expect(page.locator('#loading')).toBeHidden();
+});

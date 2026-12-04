@@ -242,6 +242,9 @@ function frame(): void {
     document.body.classList.add('rolling');
   }
   if (r.added.length && !rolling) announce(r.added.at(-1)!);
+  // Until the first answer from the API, the feed says that it is loading.
+  const loading = player.next === null;
+  if ($('loading').hidden === loading) $('loading').hidden = !loading;
 
   let k = 1;
   if (rolling) {
