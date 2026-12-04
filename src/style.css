@@ -31,7 +31,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cardHead{display:flex;gap:14px;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:var(--amber)}
 .card p{margin:0;font-size:clamp(17px,1.9vw,24px);line-height:1.4}
 .cardSrc{font-family:var(--mono);font-size:11px;color:var(--dim)}
-.caption{position:absolute;z-index:1;left:clamp(14px,2vw,28px);right:clamp(14px,2vw,28px);bottom:14px;text-shadow:0 0 6px #07090D,0 0 2px #07090D;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
 .lbl{color:var(--dim)}.lbl.MISSION{color:var(--text)}.lbl.WORLD{color:var(--blue)}.lbl.GROUND{color:var(--dim)}
 
 .feed{flex:1 1 340px;min-width:0;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;max-height:72vh}
@@ -96,14 +95,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   .stage{aspect-ratio:auto;height:62vw;min-height:260px}
   .card{top:44%;width:90%}
   .feed{border-left:none;max-height:none}
-  .caption .dim{display:none}
 }
 /* Screen mode: ?mode=screen. Everything fits one screen. */
 .screen .app{height:100vh;min-height:0}
 .screen .main{min-height:0;flex-wrap:nowrap}
 .screen .stage{aspect-ratio:auto;height:auto}
 .screen .feed{flex:0 0 26%;overflow:hidden}
-.screen .caption .dim,.screen .more,.screen .links{display:none}
+.screen .more,.screen .links{display:none}
 .screen .app{transition:transform 2s}
 .screen .stage,.screen .feed{max-height:none}
 .screen .card p{font-size:clamp(22px,2.4vw,34px)}
