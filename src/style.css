@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .start{align-self:stretch}
   .introBox{gap:12px;padding-top:18px}
   .intro .lead{font-size:15px}
-  .three li:nth-child(-n+2),.introBox>.small,.three .n{display:none}
+  .three li:first-child,.introBox>.small,.three .n{display:none}
   .meta{font-size:12px}
   .stage{aspect-ratio:auto;height:62vw;min-height:260px}
   .card{top:44%;width:90%}
