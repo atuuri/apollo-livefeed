@@ -88,7 +88,7 @@ Build settings (environment variables at build time):
 | --- | --- |
 | `VITE_TURNSTILE_SITEKEY` | Turnstile site key. Empty: no check (local Worker with `TURNSTILE_OFF`). Cloudflare's test key `1x00000000000000000000AA` always passes. |
 | `VITE_CF_BEACON_TOKEN` | Cloudflare Web Analytics token, if the beacon is not injected by the zone. Empty: no beacon. |
-| `VITE_REACTIONS_KEY` | Public project key of the site's project in the feedback service (user-reactions.dev). Empty: no reactions shown. |
+| `VITE_REACTIONS_KEY` | Public project key of the site's project in the feedback service (user-reactions.dev), set in `.env.production` and `.env.development`. Empty: no reactions shown. |
 | `VITE_REACTIONS_ENDPOINT` | Feedback service base URL. Default `https://api.user-reactions.dev`. |
 
 ## Run the whole site
