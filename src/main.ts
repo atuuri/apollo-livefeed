@@ -25,7 +25,7 @@ import { Api, type FeedEvent } from './lib/api';
 import { ServerClock } from './lib/clock';
 import { Player, type Status } from './lib/player';
 import { ACTS, actAt, actLabel, actShares, chipState, dateLine, eraLabel, fmtSpan, isRunMeta, sourceLine, WEEK_MS, type RunMeta } from './lib/run';
-import { turnstileToken } from './lib/turnstile';
+import { preloadTurnstile, turnstileToken } from './lib/turnstile';
 
 declare const __TEST_CLOCK__: boolean;
 declare const __SERVICE_WORKER__: boolean;
@@ -41,13 +41,30 @@ if (screenMode) document.body.classList.add('screen');
 // there. Development builds only: production ignores it.
 const atParam = __TEST_CLOCK__ ? Date.parse(params.get('at') ?? '') : NaN;
 const clock = new ServerClock(Date.now, Number.isNaN(atParam) ? 0 : atParam - Date.now());
-const api = new Api({ clock, testClock: __TEST_CLOCK__ });
+// The session token is kept for reloads and return visits (never events).
+const SESSION_KEY = 'alf.session';
+const api = new Api({
+  clock,
+  testClock: __TEST_CLOCK__,
+  store: {
+    get: () => localStorage.getItem(SESSION_KEY),
+    set: (v) => (v === null ? localStorage.removeItem(SESSION_KEY) : localStorage.setItem(SESSION_KEY, v)),
+  },
+});
+if (!api.hasSession) preloadTurnstile(SITE_KEY);
+const loadedAt = performance.now();
 
 let meta: RunMeta | null = null;
 const player = new Player(
   {
     api,
-    checkToken: () => turnstileToken(SITE_KEY, $('check')),
+    checkToken: async () => {
+      const from = performance.now();
+      const token = await turnstileToken(SITE_KEY, $('check'));
+      // One line in the console, for telling a slow check from a slow network.
+      console.info(`Turnstile check: started ${Math.round(from - loadedAt)} ms after load, took ${Math.round(performance.now() - from)} ms`);
+      return token;
+    },
     onCapacityExhausted: () => location.assign('/over-capacity.html' + location.search),
   },
   clock.now(),
@@ -225,6 +242,9 @@ function frame(): void {
     document.body.classList.add('rolling');
   }
   if (r.added.length && !rolling) announce(r.added.at(-1)!);
+  // Until the first answer from the API, the feed says that it is loading.
+  const loading = player.next === null;
+  if ($('loading').hidden === loading) $('loading').hidden = !loading;
 
   let k = 1;
   if (rolling) {
