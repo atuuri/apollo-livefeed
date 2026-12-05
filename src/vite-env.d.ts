@@ -8,6 +8,8 @@ interface ImportMetaEnv {
   readonly VITE_REACTIONS_KEY?: string;
   /** Feedback service base URL; default https://api.user-reactions.dev. */
   readonly VITE_REACTIONS_ENDPOINT?: string;
+  /** Prefix for the two feedback feature names, e.g. "preview-" on the preview site; empty in production. */
+  readonly VITE_REACTIONS_FEATURE_PREFIX?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

@@ -95,6 +95,7 @@ Build settings (environment variables at build time):
 | `VITE_CF_BEACON_TOKEN` | Cloudflare Web Analytics token, if the beacon is not injected by the zone. Empty: no beacon. |
 | `VITE_REACTIONS_KEY` | Public project key of the site's project in the feedback service (user-reactions.dev), set in `.env.production` and `.env.development`. Empty: no reactions shown. |
 | `VITE_REACTIONS_ENDPOINT` | Feedback service base URL. Default `https://api.user-reactions.dev`. |
+| `VITE_REACTIONS_FEATURE_PREFIX` | Put in front of the two feedback feature names (`apollo-event`, `apollo-service`). The preview deploy sets `preview-`, so its feedback is kept apart from production's. Empty in production. |
 
 ## Run the whole site
 

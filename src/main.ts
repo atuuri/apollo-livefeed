@@ -18,6 +18,8 @@ import './style.css';
 // loaded only after its attributes are set (see the end of this file).
 const REACTIONS_KEY: string = import.meta.env.VITE_REACTIONS_KEY ?? '';
 const REACTIONS_ENDPOINT: string = import.meta.env.VITE_REACTIONS_ENDPOINT || 'https://api.user-reactions.dev';
+// Put in front of both feature names, so feedback from the preview site ("preview-") is kept apart from production's.
+const REACTIONS_FEATURE_PREFIX: string = import.meta.env.VITE_REACTIONS_FEATURE_PREFIX ?? '';
 
 import { constantSchedule } from './engine/schedule';
 import { formatHouston } from './engine/format';
@@ -380,6 +382,7 @@ if (REACTIONS_KEY) {
   for (const el of [$('cardReact'), $('openFeedback')]) {
     el.setAttribute('project-key', REACTIONS_KEY);
     el.setAttribute('endpoint', REACTIONS_ENDPOINT);
+    if (REACTIONS_FEATURE_PREFIX) el.setAttribute('feature', REACTIONS_FEATURE_PREFIX + el.getAttribute('feature'));
   }
   $('feedbackRow').hidden = false;
   // The elements read project-key when they upgrade, so define them only now.
