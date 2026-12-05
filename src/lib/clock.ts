@@ -1,5 +1,5 @@
 // Real time for the page: the device clock corrected by the server's clock
-// (docs/web-app-spec.md, "Time" and "Delivery"). Every API response carries
+// (the site's spec, "Time" and "Delivery"). Every API response carries
 // the server time in UTC epoch milliseconds; the offset is taken from the
 // response with the shortest round trip. The Date header (whole seconds) is
 // the fallback when a response has no ms time. All of it is UTC epoch time.

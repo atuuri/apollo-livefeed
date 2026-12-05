@@ -1,4 +1,4 @@
-// Service worker: the app shell only (docs/web-app-spec.md, "Delivery":
+// Service worker: the app shell only (the site's spec, "Delivery":
 // "Offline"). Events are never cached: /api/* always goes to the network
 // and stays in the page's memory. Built by vite.config.ts, which fills in
 // the version and the list of shell files.

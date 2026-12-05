@@ -1,6 +1,6 @@
 // Apollo Live Feed: the page. The whole run, 25 May 1961 to 24 July 1969,
 // in one week at constant speed, starting again every Monday 00:00 UTC
-// (docs/web-app-spec.md in the data repository). The clock is the engine's
+// (the site's spec, kept with the data and not in this repository). The clock is the engine's
 // constantSchedule; events come only from the Worker, a few at a time
 // around the current moment (src/lib/player.ts). Dates show each event's
 // stored precision through the engine's Houston formatter.
