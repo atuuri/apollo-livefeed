@@ -125,9 +125,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .feedHead .status{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim)}
 .check{padding:10px 18px;border-bottom:1px solid var(--line)}
 .check[hidden]{display:none}
-.links a{color:var(--dim);display:inline-block;min-height:44px;line-height:44px}
-.links a:hover,.links a:focus-visible{color:var(--text)}
-a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.links a,.links button{color:var(--dim);display:inline-block;min-height:44px;line-height:44px}
+.links button{background:none;border:0;padding:0;margin-right:20px;text-decoration:underline}
+.links a:hover,.links a:focus-visible,.links button:hover,.links button:focus-visible{color:var(--text)}
+a:focus-visible,.links button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .screen #check{position:fixed;right:8px;bottom:8px;border:0}
 body.screen{overflow:hidden}
 

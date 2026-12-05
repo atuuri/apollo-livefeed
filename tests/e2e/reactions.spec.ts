@@ -65,16 +65,19 @@ test('the thumbs follow the card: another event, another subject; none on the st
   await expect(thumbs(page)).toBeHidden();
 });
 
-// Needs widget 0.4.0 or later: impressions="off" on the event thumbs.
-test('event thumbs send no impressions; the footer form sends one per page load', async ({ page }) => {
+// Both widgets count views: the event thumbs once per event shown, the footer form once per page load.
+test('impressions: one for the event on the card, one for the footer form', async ({ page }) => {
   const sent = record(page);
   await open(page, '2026-12-03T12:00:00Z');
   await page.locator('#openFeedback').scrollIntoViewIfNeeded();
-  const imps = () => sent.filter((s) => s.path.endsWith('/impressions'));
-  await expect.poll(() => imps().length).toBe(1);
+  const imps = (feature: string) => sent.filter((s) => s.path.endsWith('/impressions') && s.body['feature'] === feature);
+  await expect.poll(() => imps('apollo-service').length).toBe(1);
+  await expect.poll(() => imps('apollo-event').length).toBe(1);
   await page.waitForTimeout(1500);
-  expect(imps()).toHaveLength(1);
-  expect(imps()[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer' });
+  expect(imps('apollo-service')).toHaveLength(1);
+  expect(imps('apollo-service')[0]!.body).toMatchObject({ type: 'open', subject: 'footer' });
+  expect(imps('apollo-event')).toHaveLength(1);
+  expect(imps('apollo-event')[0]!.body).toMatchObject({ type: 'thumbs', subject: await cardEventId(page) });
 });
 
 test('open feedback in the footer posts the text as apollo-service', async ({ page }) => {
