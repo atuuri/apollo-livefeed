@@ -1,7 +1,7 @@
 // A placeholder week run for development and tests. It has the shape of
-// the real run (spec section 4) and none of its content: every feed line
+// the real run and none of its content: every feed line
 // is "Placeholder event N." and every source is "placeholder". The real
-// events live only in the private data repository and reach viewers only
+// events are not in this repository and reach viewers only
 // through the Worker.
 //
 // - The first event plays about 2 minutes into the run, and the last, a

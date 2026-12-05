@@ -1,4 +1,4 @@
-// The client side of the apollo-live-feed Worker's API (docs/web-app-spec.md,
+// The client side of the apollo-live-feed Worker's API (the site's spec,
 // "Delivery"). The Worker is the only source of events: this file never
 // sees more than the Worker hands out around the current moment.
 //

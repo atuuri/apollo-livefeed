@@ -1,4 +1,4 @@
-// What the page shows about the run, as pure functions (docs/web-app-spec.md,
+// What the page shows about the run, as pure functions (the site's spec,
 // section 5). Dates go through the engine's Houston formatter and never show
 // more precision than stored.
 import { formatHouston } from '../engine/format';

@@ -1,4 +1,4 @@
-// Cloudflare Turnstile, checked once when a session starts (docs/web-app-spec.md,
+// Cloudflare Turnstile, checked once when a session starts (the site's spec,
 // "Delivery"). The widget is invisible unless Cloudflare wants an interaction;
 // then it appears in its container. Without a site key (local development
 // with the check turned off in the Worker) no script is loaded and the token

@@ -66,7 +66,7 @@ test('the thumbs follow the card: another event, another subject; none on the st
 });
 
 // TODO(widget 0.4.0): put impressions="off" back on #cardReact and assert
-// that event thumbs send no impressions (Antti, 3 Dec: removed for now).
+// that event thumbs send no impressions (removed for now).
 test('the footer form sends one impression per page load', async ({ page }) => {
   const sent = record(page);
   await open(page, '2026-12-03T12:00:00Z');

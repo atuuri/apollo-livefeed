@@ -1,4 +1,4 @@
-// What the page holds and when it asks for more (docs/web-app-spec.md,
+// What the page holds and when it asks for more (the site's spec,
 // "Live feed", "End of the week" and "Delivery").
 //
 // - The browser holds at most 40 played events (the feed) and 30 upcoming
