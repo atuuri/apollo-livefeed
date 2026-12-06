@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_REACTIONS_ENDPOINT?: string;
   /** Prefix for the two feedback feature names, e.g. "preview-" on the preview site; empty in production. */
   readonly VITE_REACTIONS_FEATURE_PREFIX?: string;
+  /** Release id of this build, e.g. "2026-12-06.42" (set by the deploy workflow); sent as meta.release with ratings and feedback texts. Empty sends no meta. */
+  readonly VITE_RELEASE?: string;
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv;

@@ -20,6 +20,11 @@ const REACTIONS_KEY: string = import.meta.env.VITE_REACTIONS_KEY ?? '';
 const REACTIONS_ENDPOINT: string = import.meta.env.VITE_REACTIONS_ENDPOINT || 'https://api.user-reactions.dev';
 // Put in front of both feature names, so feedback from the preview site ("preview-") is kept apart from production's.
 const REACTIONS_FEATURE_PREFIX: string = import.meta.env.VITE_REACTIONS_FEATURE_PREFIX ?? '';
+// The release this build belongs to (set by the deploy workflow), sent with
+// every rating and feedback text as meta.release so feedback can be told
+// apart by release. Widget 0.4.0 sends no meta with views. Empty in local
+// builds: then no meta is sent.
+const RELEASE: string = import.meta.env.VITE_RELEASE ?? '';
 
 import { constantSchedule } from './engine/schedule';
 import { formatHouston } from './engine/format';
@@ -378,11 +383,13 @@ if (__SERVICE_WORKER__ && 'serviceWorker' in navigator) {
   });
 }
 
+if (RELEASE) document.documentElement.dataset['release'] = RELEASE;
 if (REACTIONS_KEY) {
   for (const el of [$('cardReact'), $('openFeedback')]) {
     el.setAttribute('project-key', REACTIONS_KEY);
     el.setAttribute('endpoint', REACTIONS_ENDPOINT);
     if (REACTIONS_FEATURE_PREFIX) el.setAttribute('feature', REACTIONS_FEATURE_PREFIX + el.getAttribute('feature'));
+    if (RELEASE) el.setAttribute('meta', JSON.stringify({ release: RELEASE }));
   }
   $('feedbackRow').hidden = false;
   // The elements read project-key when they upgrade, so define them only now.

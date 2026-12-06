@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "VITE_REACTIONS_KEY=pk_test_placeholder npm run build:dev && playwright test --trace off",
+    "test:e2e": "VITE_REACTIONS_KEY=pk_test_placeholder VITE_RELEASE=test-release npm run build:dev && playwright test --trace off",
     "soak": "tsx scripts/soak.ts"
   },
   "dependencies": {

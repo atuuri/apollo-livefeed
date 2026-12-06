@@ -49,7 +49,7 @@ test('thumbs sit only on the stage card and rate the event shown, by its id', as
   const fb = sent.filter((s) => s.path === '/v1/feedback');
   expect(fb).toHaveLength(1);
   expect(fb[0]!.key).toBe('pk_test_placeholder');
-  expect(fb[0]!.body).toMatchObject({ type: 'thumbs', score: 0, feature: 'apollo-event', subject: id });
+  expect(fb[0]!.body).toMatchObject({ type: 'thumbs', score: 0, feature: 'apollo-event', subject: id, meta: { release: 'test-release' } });
   expect(fb[0]!.body).not.toHaveProperty('comment');
 });
 
@@ -65,6 +65,7 @@ test('the thumbs follow the card: another event, another subject; none on the st
   await expect(thumbs(page)).toBeHidden();
 });
 
+// Views carry no meta (widget 0.4.0 sends it with feedback only), so no release.
 // Both widgets count views: the event thumbs once per event shown, the footer form once per page load.
 test('impressions: one for the event on the card, one for the footer form', async ({ page }) => {
   const sent = record(page);
@@ -91,7 +92,7 @@ test('open feedback in the footer posts the text as apollo-service', async ({ pa
   await expect(f.locator('[part=thanks]')).toBeVisible();
   const fb = sent.filter((s) => s.path === '/v1/feedback');
   expect(fb).toHaveLength(1);
-  expect(fb[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer', comment: 'Lovely pace.' });
+  expect(fb[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer', comment: 'Lovely pace.', meta: { release: 'test-release' } });
 });
 
 test('screen mode: no reactions shown and none sent', async ({ page }) => {
