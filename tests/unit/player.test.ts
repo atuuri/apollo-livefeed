@@ -154,6 +154,41 @@ describe('falling behind and failures', () => {
     expect(r.calls.filter((c) => c.startsWith('/api/feed')).length).toBeLessThan(10);
   });
 
+  it('a server error on arrival is retried within seconds and never counts as the daily limit', async () => {
+    const r = rig(MID);
+    let errors = 2;
+    r.override = () => (errors-- > 0 ? new Response('<html>error 1102</html>', { status: 503, headers: { 'content-type': 'text/html' } }) : null);
+    let t = MID;
+    for (; t < MID + 30_000 && !r.player.played.length; t += 250) await r.step(t);
+    expect(r.player.played.length).toBeGreaterThan(0);
+    expect(t - MID).toBeLessThan(10_000);
+    expect(r.exhausted).toBe(0);
+    // Errors that go on are still not the daily limit.
+    const s = rig(MID);
+    s.override = () => new Response('{"error":"boom"}', { status: 500, headers: { 'content-type': 'application/json' } });
+    for (let u = MID; u < MID + 3_600_000; u += 1_000) await s.step(u);
+    expect(s.exhausted).toBe(0);
+    expect(s.player.status).toBe('retrying');
+    expect(s.calls.length).toBeLessThan(25);
+  });
+
+  it('one refusal by the platform is checked again before the limit page', async () => {
+    const r = rig(MID);
+    let refusals = 1;
+    r.override = () => (refusals-- > 0 ? new Response('<html>error 1027</html>', { status: 429, headers: { 'content-type': 'text/html' } }) : null);
+    let t = MID;
+    for (; t < MID + 30_000 && !r.player.played.length; t += 250) await r.step(t);
+    expect(r.exhausted).toBe(0);
+    expect(r.player.played.length).toBeGreaterThan(0);
+    expect(t - MID).toBeLessThan(10_000);
+    // Two in a row with nothing buffered: the limit page.
+    const s = rig(MID);
+    s.override = () => new Response('<html>error 1027</html>', { status: 429, headers: { 'content-type': 'text/html' } });
+    for (let u = MID; u < MID + 30_000 && !s.exhausted; u += 250) await s.step(u);
+    expect(s.exhausted).toBe(1);
+    expect(s.calls).toHaveLength(2);
+  });
+
   it('an expired session joins again', async () => {
     const r = rig(MID);
     await r.step(MID);

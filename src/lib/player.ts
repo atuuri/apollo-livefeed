@@ -9,8 +9,10 @@
 // - "Show more" asks for 10 older events of this run, up to 40.
 // - At Monday 00:00 UTC the feed is cleared, with all "Show more" history,
 //   and the new run starts empty.
-// - When the API stops answering because the platform is over capacity,
-//   the page plays on from its buffer and gives up only once it is empty.
+// - When the API stops answering because the platform's daily limit is
+//   used up, the page plays on from its buffer and gives up only once it is
+//   empty and a second call has confirmed the limit. Any other server error
+//   is retried within seconds and never leads to the limit page.
 //
 // Time comes in as an argument (the corrected real time, UTC epoch ms), so
 // all of this is testable without a browser.
@@ -74,6 +76,8 @@ export class Player {
   private failures = 0;
   private joined = false;
   private capacityGivenUp = false;
+  /** Calls in a row that the platform's daily limit refused. */
+  private capacityHits = 0;
   private readonly random: () => number;
 
   constructor(
@@ -129,7 +133,7 @@ export class Player {
       this.version++;
     }
     this.maybeFetch(now);
-    if (this.status === 'capacity' && !this.upcoming.length && (this.next === null || this.next <= now) && !this.capacityGivenUp) {
+    if (this.status === 'capacity' && this.capacityHits >= 2 && !this.upcoming.length && (this.next === null || this.next <= now) && !this.capacityGivenUp) {
       this.capacityGivenUp = true;
       this.d.onCapacityExhausted();
     }
@@ -165,6 +169,7 @@ export class Player {
     try {
       await job();
       this.failures = 0;
+      this.capacityHits = 0;
       this.retryAt = 0;
       if (this.status !== 'live') {
         this.status = 'live';
@@ -182,14 +187,20 @@ export class Player {
     const n = this.failures++;
     let status: Status = 'retrying';
     let wait: number;
+    this.capacityHits = kind === 'capacity' ? this.capacityHits + 1 : 0;
     switch (kind) {
       case 'network':
         status = 'offline';
         wait = backoff(n, 5_000, 60_000);
         break;
       case 'capacity':
+        // One refusal is checked again soon before it counts as the daily limit.
         status = 'capacity';
-        wait = backoff(n, 60_000, 15 * 60_000);
+        wait = this.capacityHits === 1 ? 5_000 : backoff(this.capacityHits - 2, 60_000, 15 * 60_000);
+        break;
+      case 'server':
+        // A passing server error (a failed or slow Worker run): try again soon.
+        wait = backoff(n, 2_000, 5 * 60_000);
         break;
       case 'limited':
         wait = 60_000;
