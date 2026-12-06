@@ -177,6 +177,14 @@ test('over capacity with nothing buffered: the static page, keeping the URL opti
   await page.waitForURL(/\/over-capacity\.html\?at=.*mode=screen/, { timeout: 10_000 });
 });
 
+test('a server error on arrival: the feed still loads, without the limit page', async ({ page }) => {
+  let errors = 1;
+  await page.route('**/api/**', (r) => (errors-- > 0 ? r.fulfill({ status: 503, contentType: 'text/html', body: '<html>error 1102</html>' }) : r.fallback()));
+  await page.goto('/?at=2026-12-03T12:00:00Z');
+  await expect(page.locator('#feed li').first()).toBeVisible({ timeout: 15_000 });
+  expect(page.url()).not.toContain('over-capacity');
+});
+
 test('offline: the app shell still loads from the service worker, without events', async ({ page, context }) => {
   await open(page, '2026-12-03T12:00:00Z');
   await page.evaluate(() => navigator.serviceWorker.ready);

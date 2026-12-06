@@ -56,7 +56,12 @@ export interface HistoryReply {
  * - `check`: the Turnstile check failed (403 "check failed")
  * - `refused`: any other refusal (403 origin check, 400, 404)
  */
-export type ApiFailure = 'network' | 'capacity' | 'limited' | 'session' | 'check' | 'refused';
+/**
+ * 'capacity' is only the platform's daily request limit (its own 429 page,
+ * not the Worker's JSON). Any other server error is 'server': it says nothing
+ * about the daily limit and is retried soon.
+ */
+export type ApiFailure = 'network' | 'capacity' | 'server' | 'limited' | 'session' | 'check' | 'refused';
 
 export class ApiError extends Error {
   constructor(
@@ -186,7 +191,7 @@ export class Api {
       const msg = body && typeof body['error'] === 'string' ? body['error'] : `HTTP ${res.status}`;
       if (!body) {
         // Not the Worker talking: a platform error page or a cut connection.
-        throw new ApiError(res.status === 429 || res.status >= 500 ? 'capacity' : 'refused', res.status, msg);
+        throw new ApiError(res.status === 429 ? 'capacity' : res.status >= 500 ? 'server' : 'refused', res.status, msg);
       }
       if (res.status === 429) throw new ApiError('limited', 429, msg);
       if (res.status === 401) {
@@ -194,7 +199,7 @@ export class Api {
         throw new ApiError('session', 401, msg);
       }
       if (res.status === 403 && msg === 'check failed') throw new ApiError('check', 403, msg);
-      if (res.status >= 500) throw new ApiError('capacity', res.status, msg);
+      if (res.status >= 500) throw new ApiError('server', res.status, msg);
       throw new ApiError('refused', res.status, msg);
     }
     if (typeof body['token'] === 'string' && body['token']) this.token = body['token'];
