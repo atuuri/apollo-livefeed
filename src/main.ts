@@ -319,10 +319,6 @@ function closeIntro(): void {
   }
 }
 $('start').addEventListener('click', closeIntro);
-// "About" in the footer shows the intro again.
-$('about').addEventListener('click', () => {
-  if (!intro.open) intro.showModal();
-});
 intro.addEventListener('cancel', (ev) => {
   ev.preventDefault();
   closeIntro();
