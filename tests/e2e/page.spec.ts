@@ -16,17 +16,12 @@ test('intro dialog shows the run and the event count', async ({ page }) => {
   await expect(page.locator('#intro')).toBeHidden();
 });
 
-test('About in the footer, before Terms, opens the intro again', async ({ page }) => {
+test('the footer links to the About page, then Terms', async ({ page }) => {
   await open(page, '2026-12-03T12:00:00Z');
-  await expect(page.locator('#intro')).toBeHidden();
-  expect(await page.locator('.links > *').allTextContents()).toEqual(['About', 'How it works', 'Terms of use']);
-  await expect(page.locator('.links a').first()).toHaveAttribute('href', '/about');
-  await page.click('#about');
-  await expect(page.locator('#intro')).toBeVisible();
-  await expect(page.locator('#introCount')).toHaveText(RUN.meta.count.toLocaleString('en-US'));
-  await page.click('#start');
-  await expect(page.locator('#intro')).toBeHidden();
-  expect(await feedCount(page)).toBe(10);
+  const links = page.locator('.links > a');
+  expect(await links.allTextContents()).toEqual(['About', 'Terms of use']);
+  await expect(links.nth(0)).toHaveAttribute('href', '/about');
+  await expect(links.nth(1)).toHaveAttribute('href', '/terms');
 });
 
 test('Escape closes the intro', async ({ page }) => {
