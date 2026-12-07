@@ -50,7 +50,7 @@ export interface HistoryReply {
  * Why a call failed:
  * - `network`: no answer at all (offline, DNS, reset)
  * - `capacity`: the platform refused the call without running the Worker,
- *   as when the Free plan's daily requests are used up (a non-JSON 429 or 5xx)
+ *   as when the daily request limit is used up (a non-JSON 429 or 5xx)
  * - `limited`: the Worker's own rate limit (JSON 429)
  * - `session`: the session token is missing or expired (401): join again
  * - `check`: the Turnstile check failed (403 "check failed")
