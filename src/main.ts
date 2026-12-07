@@ -317,24 +317,14 @@ async function loadMeta(attempt = 0): Promise<void> {
 const intro = $('intro') as HTMLDialogElement;
 function closeIntro(): void {
   if (intro.open) intro.close();
-  try {
-    localStorage.setItem('alf.seen', '1');
-  } catch {
-    /* storage blocked: the intro shows on every visit */
-  }
 }
 $('start').addEventListener('click', closeIntro);
 intro.addEventListener('cancel', (ev) => {
   ev.preventDefault();
   closeIntro();
 });
-let seen = false;
-try {
-  seen = localStorage.getItem('alf.seen') === '1';
-} catch {
-  seen = false;
-}
-if (!screenMode && !seen) intro.showModal();
+// On every visit, so that a viewer who closed it without reading meets it again.
+if (!screenMode) intro.showModal();
 
 $('more').addEventListener('click', () => {
   void player.showMore(clock.now()).then(() => {
