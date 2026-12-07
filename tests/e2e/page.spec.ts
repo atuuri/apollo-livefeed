@@ -11,9 +11,10 @@ test('intro dialog shows the run and the event count', async ({ page }) => {
   await expect(page.locator('#introStart')).toContainText('(Monday 00:00 UTC)');
   await page.click('#start');
   await expect(page.locator('#intro')).toBeHidden();
-  // First visit only.
+  // On every visit, not only the first.
   await page.reload();
-  await expect(page.locator('#intro')).toBeHidden();
+  await expect(page.locator('#intro')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('alf.seen'))).toBeNull();
 });
 
 test('the footer links to the About page, then Terms', async ({ page }) => {

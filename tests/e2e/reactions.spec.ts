@@ -21,9 +21,10 @@ function record(page: Page): Sent[] {
   return sent;
 }
 
-/** Opens the page again at another instant; the intro shows on the first visit only. */
+/** Opens the page again at another instant; the intro shows on every visit. */
 async function reopen(page: Page, at: string): Promise<void> {
   await page.goto(`/?at=${at}`);
+  await page.click('#start');
   await page.waitForFunction(() => document.getElementById('status')?.textContent === '' && document.getElementById('cardDate')?.textContent !== 'JOINING LIVE');
 }
 
