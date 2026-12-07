@@ -1,8 +1,9 @@
 # apollo-livefeed
 
-A project for experimenting with AI-assisted development: the code here
-was written by Claude in Claude Code sessions, working from a spec and
-from feedback.
+A project for experimenting with AI-assisted development and providing test 
+data for another project (https://github.com/atuuri/user-reactions-widget). 
+The code here was written by Claude in Claude Code sessions, working from a 
+spec and from feedback.
 
 It is the web UI of **Apollo Live Feed**
 ([apollolivefeed.com](https://apollolivefeed.com)): the Apollo program from
