@@ -1,5 +1,6 @@
 // Viewer reactions (spec section 6, "Viewer reactions"): thumbs only on the
-// event on the stage card, open feedback in the footer, nothing in screen
+// event on the stage card, open feedback in the footer beside the About and Terms links (on
+// desktop the whole page fits the window, so it is in view), nothing in screen
 // mode. They go straight to the feedback service, never to the site's API.
 import { test, expect, type Page } from '@playwright/test';
 import { open, RUN } from './util';
@@ -94,6 +95,42 @@ test('open feedback in the footer posts the text as apollo-service', async ({ pa
   const fb = sent.filter((s) => s.path === '/v1/feedback');
   expect(fb).toHaveLength(1);
   expect(fb[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer', comment: 'Lovely pace.', meta: { release: 'test-release' } });
+});
+
+test('desktop: the whole page fits the window, with open feedback beside About and Terms', async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [1440, 900], [900, 600]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '2026-12-03T12:00:00Z');
+    const fits = () => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
+    expect(await fits()).toBe(true);
+    const row = page.locator('#feedbackRow');
+    const links = page.locator('.foot .links');
+    await expect(row).toBeInViewport({ ratio: 1 });
+    await expect(links).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#card')).toBeInViewport({ ratio: 1 });
+    // Same row as the links, at its right end.
+    const r = (await row.boundingBox())!;
+    const l = (await links.boundingBox())!;
+    expect(r.x).toBeGreaterThanOrEqual(l.x + l.width);
+    expect(r.y + r.height / 2).toBeGreaterThan(l.y);
+    expect(r.y + r.height / 2).toBeLessThan(l.y + l.height);
+    // Opening the form still leaves nothing to scroll: the stage gives up the room.
+    await page.locator('#openFeedback [part=toggle]').click();
+    await expect(page.locator('#openFeedback textarea')).toBeInViewport({ ratio: 1 });
+    expect(await fits()).toBe(true);
+    await expect(page.locator('#card')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('phone and tablet: open feedback stays in the footer, over neither the stage nor the feed', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [820, 1180]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '2026-12-03T12:00:00Z');
+    const row = page.locator('#feedbackRow');
+    await expect(row).toHaveCSS('position', 'static');
+    const feed = (await page.locator('.feed').boundingBox())!;
+    expect((await row.boundingBox())!.y).toBeGreaterThanOrEqual(feed.y + feed.height);
+  }
 });
 
 test('screen mode: no reactions shown and none sent', async ({ page }) => {
