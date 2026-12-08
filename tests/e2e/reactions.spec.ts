@@ -1,5 +1,6 @@
 // Viewer reactions (spec section 6, "Viewer reactions"): thumbs only on the
-// event on the stage card, open feedback in the footer, nothing in screen
+// event on the stage card, open feedback in the footer (on desktop, fixed in the
+// bottom-right corner), nothing in screen
 // mode. They go straight to the feedback service, never to the site's API.
 import { test, expect, type Page } from '@playwright/test';
 import { open, RUN } from './util';
@@ -94,6 +95,35 @@ test('open feedback in the footer posts the text as apollo-service', async ({ pa
   const fb = sent.filter((s) => s.path === '/v1/feedback');
   expect(fb).toHaveLength(1);
   expect(fb[0]!.body).toMatchObject({ type: 'open', feature: 'apollo-service', subject: 'footer', comment: 'Lovely pace.', meta: { release: 'test-release' } });
+});
+
+test('desktop: open feedback sits in the bottom-right corner, in view without scrolling, clear of the footer text', async ({ page }) => {
+  for (const [width, height] of [[1280, 800], [1440, 900], [900, 700]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '2026-12-03T12:00:00Z');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const row = page.locator('#feedbackRow');
+    await expect(row).toBeInViewport({ ratio: 1 });
+    const box = (await row.boundingBox())!;
+    expect(Math.round(width - (box.x + box.width))).toBe(16);
+    expect(Math.round(height - (box.y + box.height))).toBe(16);
+    // It stays in the corner when the page scrolls, and the footer's own lines end to its left.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(row).toBeInViewport({ ratio: 1 });
+    const line = (await page.locator('.foot .line').boundingBox())!;
+    expect(line.x + line.width).toBeLessThanOrEqual(box.x);
+  }
+});
+
+test('phone and tablet: open feedback stays in the footer, over neither the stage nor the feed', async ({ page }) => {
+  for (const [width, height] of [[390, 844], [820, 1180]] as const) {
+    await page.setViewportSize({ width, height });
+    await open(page, '2026-12-03T12:00:00Z');
+    const row = page.locator('#feedbackRow');
+    await expect(row).toHaveCSS('position', 'static');
+    const feed = (await page.locator('.feed').boundingBox())!;
+    expect((await row.boundingBox())!.y).toBeGreaterThanOrEqual(feed.y + feed.height);
+  }
 });
 
 test('screen mode: no reactions shown and none sent', async ({ page }) => {

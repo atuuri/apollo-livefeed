@@ -13,7 +13,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './style.css';
 // Viewer reactions (spec section 6, "Viewer reactions"): thumbs on the stage
-// card and open feedback in the footer, posted straight to the feedback
+// card and open feedback in the footer (on desktop, fixed in the bottom-right corner), posted straight to the feedback
 // service (api.user-reactions.dev), never to the Worker. The widget is
 // loaded only after its attributes are set (see the end of this file).
 const REACTIONS_KEY: string = import.meta.env.VITE_REACTIONS_KEY ?? '';
