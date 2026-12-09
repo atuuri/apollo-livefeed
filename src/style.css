@@ -161,5 +161,9 @@ user-reactions{--ur-font:var(--mono);--ur-text:var(--dim);--ur-muted:var(--dim);
   body:not(.screen) .app{height:100vh;min-height:0}
   body:not(.screen) .main{flex-wrap:nowrap;min-height:0}
   body:not(.screen) .stage{aspect-ratio:auto;height:auto;max-height:none}
-  body:not(.screen) .feed{max-height:none}
+  body:not(.screen) .feed{max-height:none;flex:1 1 clamp(360px,29vw,460px)}
+  /* Less room around the About, Terms and feedback row, so the stage and feed get it. */
+  body:not(.screen) .foot{gap:8px;padding-top:10px;padding-bottom:6px}
+  body:not(.screen) .line{gap:6px}
+  body:not(.screen) .footRow{margin:-6px 0} /* links keep their 44 px touch target; it just overlaps the padding */
 }
