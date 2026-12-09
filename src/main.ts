@@ -13,9 +13,10 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './style.css';
 // Viewer reactions (spec section 6, "Viewer reactions"): thumbs on the stage
-// card and open feedback in the footer beside the About and Terms links, posted straight to the feedback
-// service (api.user-reactions.dev), never to the Worker. The widget is
-// loaded only after its attributes are set (see the end of this file).
+// card and on every feed line, open feedback in the footer beside the About and
+// Terms links, posted straight to the feedback service (api.user-reactions.dev),
+// never to the Worker. The widget is loaded only after its attributes are set
+// (see the end of this file).
 const REACTIONS_KEY: string = import.meta.env.VITE_REACTIONS_KEY ?? '';
 const REACTIONS_ENDPOINT: string = import.meta.env.VITE_REACTIONS_ENDPOINT || 'https://api.user-reactions.dev';
 // Put in front of both feature names, so feedback from the preview site ("preview-") is kept apart from production's.
@@ -25,6 +26,10 @@ const REACTIONS_FEATURE_PREFIX: string = import.meta.env.VITE_REACTIONS_FEATURE_
 // apart by release. Widget 0.4.0 sends no meta with views. Empty in local
 // builds: then no meta is sent.
 const RELEASE: string = import.meta.env.VITE_RELEASE ?? '';
+// Sent as meta with every rating, so ratings from the stage card
+// (placement "highlight") and from feed lines (placement "feed") can be told apart.
+const reactionMeta = (placement?: 'highlight' | 'feed'): string =>
+  JSON.stringify({ ...(placement ? { placement } : {}), ...(RELEASE ? { release: RELEASE } : {}) });
 
 import { constantSchedule } from './engine/schedule';
 import { formatHouston } from './engine/format';
@@ -109,7 +114,28 @@ function makeItem(e: FeedEvent): HTMLLIElement {
   s.className = 's';
   s.dataset['src'] = e.src;
   s.textContent = sourceLine(e.src, meta?.titles ?? {});
-  li.append(h, p, s);
+  if (!REACTIONS_KEY) {
+    li.append(h, p, s);
+    return li;
+  }
+  // Thumbs on every line, rating that event by its id, like the stage card's.
+  // Attributes are set before the element joins the page, where it reads them.
+  const r = document.createElement('user-reactions');
+  for (const [k, v] of Object.entries({
+    type: 'thumbs',
+    feature: REACTIONS_FEATURE_PREFIX + 'apollo-event',
+    subject: e.id,
+    question: '',
+    comment: 'off',
+    thanks: 'Thanks',
+    'project-key': REACTIONS_KEY,
+    endpoint: REACTIONS_ENDPOINT,
+    meta: reactionMeta('feed'),
+  })) r.setAttribute(k, v);
+  const f = document.createElement('div');
+  f.className = 'f';
+  f.append(s, r);
+  li.append(h, p, f);
   return li;
 }
 
@@ -375,11 +401,12 @@ if (__SERVICE_WORKER__ && 'serviceWorker' in navigator) {
 
 if (RELEASE) document.documentElement.dataset['release'] = RELEASE;
 if (REACTIONS_KEY) {
-  for (const el of [$('cardReact'), $('openFeedback')]) {
+  for (const [el, placement] of [[$('cardReact'), 'highlight'], [$('openFeedback'), undefined]] as const) {
     el.setAttribute('project-key', REACTIONS_KEY);
     el.setAttribute('endpoint', REACTIONS_ENDPOINT);
     if (REACTIONS_FEATURE_PREFIX) el.setAttribute('feature', REACTIONS_FEATURE_PREFIX + el.getAttribute('feature'));
-    if (RELEASE) el.setAttribute('meta', JSON.stringify({ release: RELEASE }));
+    const m = reactionMeta(placement);
+    if (m !== '{}') el.setAttribute('meta', m);
   }
   $('feedbackRow').hidden = false;
   // The elements read project-key when they upgrade, so define them only now.

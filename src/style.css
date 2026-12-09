@@ -139,6 +139,9 @@ body.screen{overflow:hidden}
 #cardReact[hidden]{display:none}
 user-reactions{--ur-font:var(--mono);--ur-text:var(--dim);--ur-muted:var(--dim);--ur-accent:var(--amber);--ur-bg:var(--panel);--ur-radius:0;--ur-gap:4px;font-size:11px}
 #cardReact{flex:0 0 auto}
+/* Feed lines: the source on the left, the line's thumbs at the right end. */
+.items .f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}
+.items .f user-reactions{flex:0 0 auto}
 .feedback user-reactions{--ur-text:var(--text);font-family:var(--mono);font-size:12px}
 .screen user-reactions,.screen .feedback{display:none}
 /* Shown in the feed until the first events arrive (the browser check, then the first request). */
