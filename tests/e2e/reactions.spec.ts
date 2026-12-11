@@ -97,10 +97,10 @@ test('the thumbs follow the card: another event, another subject; none on the st
   await expect(thumbs(page)).toBeHidden();
 });
 
-// Views carry no meta (widget 0.4.0 sends it with feedback only), so no release.
 // Every widget counts views: event thumbs once per thumbs shown (on the card and
-// on each feed line in view), the footer form once per page load. Views carry no
-// placement, so the card's and the feed's views of one event look alike.
+// on each feed line in view), the footer form once per page load. Views carry
+// the same meta as ratings (widget 0.5.0): the release, and for event thumbs
+// the placement, so the card's and the feed's views of one event can be told apart.
 test('impressions: one per event thumbs in view, one for the footer form', async ({ page }) => {
   const sent = record(page);
   await open(page, '2026-12-03T12:00:00Z');
@@ -111,14 +111,21 @@ test('impressions: one per event thumbs in view, one for the footer form', async
   await expect.poll(() => imps('apollo-event').filter((s) => s.body['subject'] === card).length).toBe(2);
   await page.waitForTimeout(1500);
   expect(imps('apollo-service')).toHaveLength(1);
-  expect(imps('apollo-service')[0]!.body).toMatchObject({ type: 'open', subject: 'footer' });
+  expect(imps('apollo-service')[0]!.body).toMatchObject({ type: 'open', subject: 'footer', meta: { release: 'test-release' } });
+  expect(imps('apollo-service')[0]!.body['meta']).not.toHaveProperty('placement');
   // The newest line is the card's event: one view from the card, one from the line.
-  expect(imps('apollo-event').filter((s) => s.body['subject'] === card)).toHaveLength(2);
+  const ofCard = imps('apollo-event').filter((s) => s.body['subject'] === card);
+  expect(ofCard).toHaveLength(2);
+  expect(ofCard.map((s) => s.body['meta']).sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)))).toEqual([
+    { placement: 'feed', release: 'test-release' },
+    { placement: 'highlight', release: 'test-release' },
+  ]);
   // Every other event in view: one view, from its line.
   const counts = new Map<unknown, number>();
   for (const v of imps('apollo-event')) counts.set(v.body['subject'], (counts.get(v.body['subject']) ?? 0) + 1);
   expect(counts.size).toBeGreaterThan(1);
   for (const [subject, k] of counts) if (subject !== card) expect(k).toBe(1);
+  for (const s of imps('apollo-event')) if (s.body['subject'] !== card) expect(s.body['meta']).toEqual({ placement: 'feed', release: 'test-release' });
   for (const s of imps('apollo-event')) expect(s.body).toMatchObject({ type: 'thumbs' });
 });
 

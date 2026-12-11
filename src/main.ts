@@ -22,12 +22,12 @@ const REACTIONS_ENDPOINT: string = import.meta.env.VITE_REACTIONS_ENDPOINT || 'h
 // Put in front of both feature names, so feedback from the preview site ("preview-") is kept apart from production's.
 const REACTIONS_FEATURE_PREFIX: string = import.meta.env.VITE_REACTIONS_FEATURE_PREFIX ?? '';
 // The release this build belongs to (set by the deploy workflow), sent with
-// every rating and feedback text as meta.release so feedback can be told
-// apart by release. Widget 0.4.0 sends no meta with views. Empty in local
-// builds: then no meta is sent.
+// every rating, feedback text and view as meta.release so feedback and views
+// can be told apart by release (views carry meta from widget 0.5.0). Empty in
+// local builds: then no release is sent.
 const RELEASE: string = import.meta.env.VITE_RELEASE ?? '';
-// Sent as meta with every rating, so ratings from the stage card
-// (placement "highlight") and from feed lines (placement "feed") can be told apart.
+// Sent as meta with every rating and view, so ratings and views from the stage
+// card (placement "highlight") and from feed lines (placement "feed") can be told apart.
 const reactionMeta = (placement?: 'highlight' | 'feed'): string =>
   JSON.stringify({ ...(placement ? { placement } : {}), ...(RELEASE ? { release: RELEASE } : {}) });
 
